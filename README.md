@@ -17,7 +17,7 @@ After every physics step, KRF sets each Breaking Ground rotor, rotation servo an
 
 ## Install
 
-1. Download `KRF-1.0.zip` from this repository's Releases page.
+1. Download [KRF-1.0.zip](https://github.com/Arctifire/KRF/raw/main/Download/KRF-1.0.zip).
 2. Unzip it into your Kerbal Space Program folder, so that you have `GameData/KRF`.
 3. Restart the game.
 
