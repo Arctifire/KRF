@@ -11,11 +11,19 @@ namespace KRF
         [UI_Toggle(enabledText = "On", disabledText = "Off", affectSymCounterparts = UI_Scene.None)]
         public bool drag = true;
 
+        // The autostrut the part had before KRF turned it off, to give back when KRF is switched off.
+        [KSPField(isPersistant = true)]
+        public int stockAutostrut = (int)Part.AutoStrutMode.Off;
+
+        private BaseEvent autostrutButton;
+
         public override void OnStart(StartState state)
         {
             Fields["rigid"].OnValueModified += Changed;
             Fields["drag"].OnValueModified += DragChanged;
             if (!drag) ApplyDrag();
+            autostrutButton = part.Events["ToggleAutoStrut"];
+            if (rigid) TakeAutostrut();
         }
 
         private void OnDestroy()
@@ -25,7 +33,43 @@ namespace KRF
             Fields["drag"].OnValueModified -= DragChanged;
         }
 
-        private void Changed(object value) { KRFAddon.Refresh(); }
+        private void Changed(object value)
+        {
+            if (rigid) TakeAutostrut();
+            else GiveBackAutostrut();
+            KRFAddon.Refresh();
+        }
+
+        // Symmetry and other mods can turn autostrut on without the part's own button, so keep checking.
+        private void Update()
+        {
+            if (rigid && autostrutButton != null) KeepAutostrutOff();
+        }
+
+        private void TakeAutostrut()
+        {
+            if (part.autoStrutMode != Part.AutoStrutMode.Off) stockAutostrut = (int)part.autoStrutMode;
+            KeepAutostrutOff();
+        }
+
+        private void KeepAutostrutOff()
+        {
+            autostrutButton.guiActive = autostrutButton.guiActiveEditor = false;
+            if (part.autoStrutMode == Part.AutoStrutMode.Off) return;
+            part.autoStrutMode = Part.AutoStrutMode.Off;
+            part.UpdateAutoStrut(); // removes the strut itself
+        }
+
+        private void GiveBackAutostrut()
+        {
+            bool allowed = part.AllowAutoStruts();
+            autostrutButton.guiActive = autostrutButton.guiActiveEditor = allowed;
+            part.autoStrutMode = (Part.AutoStrutMode)stockAutostrut;
+            stockAutostrut = (int)Part.AutoStrutMode.Off;
+            part.UpdateAutoStrut();
+            // Other parts' autostruts may attach to this one again. See Autostruts.
+            if (HighLogic.LoadedSceneIsFlight && vessel != null) vessel.CycleAllAutoStrut();
+        }
 
         private void DragChanged(object value) { ApplyDrag(); }
 

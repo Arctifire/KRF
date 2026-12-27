@@ -9,7 +9,7 @@ namespace KRF
     /// Takes the physics out of rotor, servo and hinge joints. After every physics step each one is set exactly where it
     /// should be, together with the parts attached directly to it, so it has no spring, sag or bounce.
     /// Each servo can be switched to stock on its own (see ModuleKRF).
-    /// No joint, autostrut or other setting that KSP made is changed.
+    /// Autostruts are kept off those servos (see Autostruts). No other joint or setting that KSP made is changed.
     /// </summary>
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class KRFAddon : MonoBehaviour

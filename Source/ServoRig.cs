@@ -37,6 +37,7 @@ namespace KRF
         private readonly List<LinkState> links = new List<LinkState>();
         private readonly Dictionary<LinkState, ServoAngle> angles = new Dictionary<LinkState, ServoAngle>();
         private readonly List<ServoAngle> servoAngles = new List<ServoAngle>(); // including those with KRF off
+        private readonly HashSet<Part> held = new HashSet<Part>(); // the servos with KRF on
         private readonly BodyState[] bodies;
         private LinkState[] ordered;
         private List<Edge>[] touching; // the edges at each body
@@ -70,6 +71,7 @@ namespace KRF
                 bool on = ModuleKRF.IsOn(s.part);
                 if (on)
                 {
+                    held.Add(s.part);
                     halves.Add(index[s.part.rb]);
                     halves.Add(index[s.part.servoRb]);
                 }
@@ -245,6 +247,7 @@ namespace KRF
         /// <summary>Sets every servo joint exactly where it should be. Call straight after each physics step.</summary>
         public void Apply(float dt)
         {
+            Autostruts.Remove(vessel, held);
             bool changed = false;
             foreach (ServoAngle s in servoAngles) changed |= s.CheckFree();
             foreach (KeyValuePair<LinkState, ServoAngle> kv in angles) kv.Value.Step(kv.Key, dt);
