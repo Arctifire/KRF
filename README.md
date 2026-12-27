@@ -17,7 +17,7 @@ After every physics step, KRF sets each Breaking Ground rotor, rotation servo an
 
 ## Install
 
-1. Download [KRF-1.1.zip](https://github.com/Arctifire/KRF/raw/main/Download/KRF-1.1.zip).
+1. Download [KRF-1.2.zip](https://github.com/Arctifire/KRF/raw/main/Download/KRF-1.2.zip).
 2. Unzip it into your Kerbal Space Program folder, so that you have `GameData/KRF`.
 3. Restart the game.
 
@@ -31,3 +31,5 @@ Right-click a rotor, servo, hinge or piston for its two toggles:
 - **Aero drag:** on is stock drag. Off removes air drag from that part only. The parts attached to it keep theirs.
 
 Both start on, are saved with the craft, and work in the editor and in flight.
+
+With BDArmory installed, servos and hinges that have a turret number follow its aim smoothly.
